@@ -8,7 +8,9 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "dp-accounting>=0.7.0",
     "lightning>=2.6.6",
+    "numpy>=2.0",
     "scipy>=1.18.1",
     "torch>=2.15.0",
     "torchvision>=0.29.2",
@@ -16,6 +18,17 @@ dependencies = [
 
 [project.scripts]
 dp-audit-survey = "dp_audit_survey:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+# dp-accounting 0.7.0 pins typing-extensions~=4.9.0, but torch needs >=4.13.
+# dp-accounting works fine with newer versions, so override its pin.
+override-dependencies = ["typing-extensions>=4.13.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

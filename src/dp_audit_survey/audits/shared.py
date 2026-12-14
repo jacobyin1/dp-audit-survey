@@ -27,3 +27,20 @@ def valid_cuts(s_in, s_out):
     ok = np.ones(len(s) + 1, dtype=bool)
     ok[1:-1] = s[1:] != s[:-1]
     return ok
+
+
+def tau_at(s_in, s_out, a):
+    """Threshold just above the a lowest scores (midpoint of the gap)."""
+    s = np.sort(np.concatenate([s_in, s_out]))
+    if a == 0:
+        return s[0] - 1.0
+    if a == len(s):
+        return s[-1] + 1.0
+    return (s[a - 1] + s[a]) / 2
+
+
+def rates_at(s_in, s_out, tau, alpha=0.05):
+    """Clopper-Pearson upper bounds on FPR and FNR at a FIXED threshold (alpha/2 each)."""
+    fpr = cp_upper(np.sum(s_out > tau), len(s_out), alpha / 2)
+    fnr = cp_upper(np.sum(s_in <= tau), len(s_in), alpha / 2)
+    return float(fpr), float(fnr)
