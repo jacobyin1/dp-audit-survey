@@ -1,2 +1,5 @@
+from dp_audit_survey.main import main as run_main
+
+
 def main() -> None:
-    print("Hello from dp-audit-survey!")
+    run_main()
