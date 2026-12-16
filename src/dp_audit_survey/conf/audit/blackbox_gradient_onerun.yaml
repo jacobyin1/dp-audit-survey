@@ -1,0 +1,10 @@
+# Black-box GRADIENT canaries, one run: m Dirac gradients, each in with prob 1/2, final
+# model only. Produces (S, scores). Valid: e3. e4 (eps_delta): exact for dedicated
+# coordinates (independent canaries), approximate for real ones. e4_gaussian: may be wrong.
+name: blackbox_gradient_onerun
+kind: one
+engines: [batched]
+coord: dedicated    # dedicated | real (W[class, pixel], least-used pixels first; <= 7840)
+m: 1000             # canaries; E3's delta term grows with m (2 m delta)
+ref_runs: null      # reference runs without canaries, to subtract per-coordinate drift.
+                    # null = 0 for dedicated (no drift; references only add noise), 16 for real

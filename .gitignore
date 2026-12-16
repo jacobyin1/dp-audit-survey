@@ -11,3 +11,9 @@ wheels/
 
 data/
 lightning_logs/
+# Third-party clone with no license: never commit
+external/
+
+# Hydra run directories (result.json, scores.npz, config)
+outputs/
+multirun/

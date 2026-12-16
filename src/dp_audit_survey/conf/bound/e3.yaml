@@ -1,0 +1,4 @@
+# Steinke one-run (binomial + delta term). k chosen on half the canaries.
+e3:
+  fn: e3
+  beta: 0.05

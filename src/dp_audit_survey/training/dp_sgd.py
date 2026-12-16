@@ -1,9 +1,8 @@
-import lightning
 import torch
 from torch import nn
 import torch.nn.functional as F
 
-from dp_audit_survey.sampling import poisson_batches, shuffled_batches
+from dp_audit_survey.training.sampling import poisson_batches, shuffled_batches
 
 
 # ---------- one DP-SGD step ----------
@@ -70,16 +69,17 @@ def dp_sgd_loop(model, optim, x, y, C=1.0, sigma=1.0, denom=None):
 
 # ---------- fast training loop (use this for multi-run audits) ----------
 def train_dpsgd(model, X, Y, *, q, T, C, sigma, lr, sampler="poisson",
-                generator=None, eval_fn=None, eval_every=0):
+                generator=None, eval_fn=None, eval_every=0, n_base=None):
     """Plain DP-SGD on tensors already on the device. Exactly T steps.
-    sampler: "poisson" (what the accountant assumes) or "shuffle" (bug variant)."""
+    sampler: "poisson" (what the accountant assumes) or "shuffle" (bug variant).
+    n_base: |D| when X also holds extra examples (canaries); the denominator is q * n_base."""
     N = X.shape[0]
-    denom = q * N
+    denom = q * (N if n_base is None else n_base)
     opt = torch.optim.SGD(model.parameters(), lr=lr)
     if sampler == "poisson":
         batches = poisson_batches(N, q, T, generator, X.device)
     elif sampler == "shuffle":
-        batches = shuffled_batches(N, round(q * N), T, generator, X.device)
+        batches = shuffled_batches(N, round(denom), T, generator, X.device)
     else:
         raise ValueError(sampler)
     for t, idx in enumerate(batches, 1):
@@ -102,30 +102,4 @@ def linear_model():
     return nn.Sequential(nn.Flatten(), nn.Linear(784, 10))
 
 
-# ---------- Lightning version (handy for the CNN) ----------
-class DPModule(lightning.LightningModule):
-    def __init__(self, lr=0.1, C=1.0, sigma=1.0, q=None, n_train=None):
-        super().__init__()
-        if q is None or n_train is None:
-            raise ValueError("pass q and n_train: the step divides by the expected batch size q*n_train")
-        self.save_hyperparameters()
-        self.model = linear_model()
-        self.automatic_optimization = False
-
-    def forward(self, x):
-        return self.model(x)
-
-    def training_step(self, batch, batch_idx):
-        x, y = batch
-        opt = self.optimizers()
-        opt.zero_grad()
-        h = self.hparams
-        dp_sgd_step(self.model, x, y, C=h.C, sigma=h.sigma, denom=h.q * h.n_train)
-        opt.step()
-
-    def validation_step(self, batch, batch_idx):
-        x, y = batch
-        self.log("val_acc", (self.model(x).argmax(1) == y).float().mean(), prog_bar=True)
-
-    def configure_optimizers(self):
-        return torch.optim.SGD(self.model.parameters(), lr=self.hparams.lr)
+MODELS = {"linear": linear_model}       # model name in conf/model/*.yaml -> constructor

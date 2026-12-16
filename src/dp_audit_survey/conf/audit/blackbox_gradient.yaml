@@ -1,0 +1,9 @@
+# Black-box GRADIENT canary, multi-run: a Dirac gradient of norm C added before the
+# noise (sampled with prob q each step), final model only. Produces (s_in, s_out).
+# Valid: e1, and e2_pld as a (loose) lower bound on DP-SGD's eps. e2_gdp: may be wrong
+# (the final-model view is a binomial mixture, not Gaussian).
+name: blackbox_gradient
+kind: multi
+engines: [batched]
+coord: dedicated    # dedicated (a parameter nothing else touches; exact) | real (a weight of the model)
+runs: 1000          # per world

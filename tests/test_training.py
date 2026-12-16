@@ -5,9 +5,10 @@ import torch
 from torch import nn
 
 from dp_audit_survey.accounting import calibrate_sigma, epsilon
-from dp_audit_survey.dp_sgd import (clip_and_sum, dp_sgd_loop, dp_sgd_step, linear_model,
-                                    per_example_grads, train_dpsgd, accuracy, DPModule)
-from dp_audit_survey.sampling import poisson_batches, shuffled_batches, PoissonBatchSampler
+from dp_audit_survey.training.dp_sgd import (clip_and_sum, dp_sgd_loop, dp_sgd_step, linear_model,
+                                    per_example_grads, train_dpsgd, accuracy)
+from dp_audit_survey.training.lightning import DPModule
+from dp_audit_survey.training.sampling import poisson_batches, shuffled_batches, PoissonBatchSampler
 
 
 def _data(n=64, seed=0):

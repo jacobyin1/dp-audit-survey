@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "dp-accounting>=0.7.0",
+    "hydra-core>=1.3.8",
     "lightning>=2.6.6",
     "numpy>=2.0",
     "scipy>=1.18.1",
@@ -17,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dp-audit-survey = "dp_audit_survey:main"
+dp = "dp_audit_survey.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

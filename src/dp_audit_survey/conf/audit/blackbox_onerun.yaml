@@ -1,0 +1,11 @@
+# Black-box ONE run: m sample canaries, each in with probability 1/2, final model only.
+# Produces (S, scores): use with e3, e4 (e4_gaussian assumes a Gaussian mechanism; not
+# valid for subsampled DP-SGD).
+name: blackbox_onerun
+kind: one
+engines: [batched, plain, lightning]   # batched trains audited + reference runs together
+canary: pc          # pc | mislabel
+m: 500              # canaries; E3's delta term grows with m (2 m delta), pc allows <= 784
+canary_index: 0     # first validation image, for mislabel
+canary_label: null  # null = default labels (pc: i % 10, mislabel: (y + 1) % 10)
+ref_runs: 16        # reference runs on D alone; score = phi - mean reference phi (0 = raw phi)

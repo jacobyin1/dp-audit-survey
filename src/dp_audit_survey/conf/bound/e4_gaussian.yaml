@@ -1,0 +1,6 @@
+# E4 with the gaussian null family: tighter, but valid only for Gaussian mechanisms.
+e4_gaussian:
+  fn: e4
+  family: gaussian
+  r: 0.25
+  confidence: 0.95

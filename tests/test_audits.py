@@ -3,9 +3,9 @@ A valid 95% lower bound should exceed the truth in at most ~5% of seeds."""
 import numpy as np
 import pytest
 
-from dp_audit_survey.audits.multi_bound import e1_eps, e2_eps, e2_mu, gdp_eps
-from dp_audit_survey.audits.mf_bound import gdp_family, e2_curve_eps, ClaimedCurve, violates
-from dp_audit_survey.audits.one_bound import (e3_eps, e3_eps_split, e3_eps_preset,
+from dp_audit_survey.bounds.multi_bound import e1_eps, e2_eps, e2_mu, gdp_eps
+from dp_audit_survey.bounds.mf_bound import gdp_family, e2_curve_eps, ClaimedCurve, violates
+from dp_audit_survey.bounds.one_bound import (e3_eps, e3_eps_split, e3_eps_preset,
                                              guesses_from_scores)
 
 DELTA = 1e-5
@@ -103,9 +103,17 @@ def test_e3_gaussian_below_truth():
     assert np.all(r < TRUE_GAUSS)
 
 
+def _need_onerun():
+    from dp_audit_survey.bounds.e4 import _import_onerun
+    try:
+        _import_onerun()
+    except ImportError:
+        pytest.skip("onerun not available: clone it into external/ (see bounds/e4.py)")
+
+
 def test_e4_wrapper_gaussian_one_run():
-    pytest.importorskip("onerun")            # needs the authors' repo on PYTHONPATH
-    from dp_audit_survey.audits.e4 import e4_eps, counts_from_scores
+    _need_onerun()
+    from dp_audit_survey.bounds.e4 import e4_eps, counts_from_scores
     S, scores = gaussian_one_run(10_000, 1.0, np.random.default_rng(0))
     n, r, u = counts_from_scores(S, scores, 2_500)
     assert n == 10_000 and r == 2_500 and 0 < u < r
@@ -115,7 +123,21 @@ def test_e4_wrapper_gaussian_one_run():
 
 
 def test_e4_wrapper_rr_one_run():
-    pytest.importorskip("onerun")
-    from dp_audit_survey.audits.e4 import e4_eps
+    _need_onerun()
+    from dp_audit_survey.bounds.e4 import e4_eps
     S, scores = rr_one_run(10_000, 1.0, np.random.default_rng(0))
     assert 0.8 < e4_eps(S, scores, 10_000, family="eps_delta", delta=DELTA) <= 1.0
+
+
+def test_fine_ranking_breaks_grid_ties_safely():
+    """Points on the exact mu = 1 Gaussian curve: the coarse grid ties many of them; the fine
+    re-ranking never lowers a point, never passes the previous grid level, nor the truth."""
+    from scipy.stats import norm
+    fam = gdp_family(DELTA, inv_mus=np.geomspace(0.05, 20, 30))      # coarse on purpose
+    fpr = np.linspace(0.01, 0.6, 60)
+    fnr = norm.cdf(norm.ppf(1 - fpr) - 1.0) + 1e-3                   # just above the true curve
+    coarse, fine = fam.eps_lower(fpr, fnr), fam.eps_lower_fine(fpr, fnr, 32)
+    assert np.all(fine >= coarse - 1e-12) and fine.max() <= TRUE_GAUSS + 1e-6
+    k = int(np.flatnonzero(fam.eps_at_target == coarse.max())[0])
+    assert fine.max() < fam.eps_at_target[k - 1]                     # stays inside the bracket
+    assert fine.max() > coarse.max() + 0.1                           # and actually helps here

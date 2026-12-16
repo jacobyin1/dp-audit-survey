@@ -1,0 +1,3 @@
+# Closed-form linear DP-SGD, many runs per batched matmul. Linear model, Poisson only.
+name: batched
+chunk: 128          # runs trained at once on the GPU (multi-run audits)

@@ -8,7 +8,7 @@ import numpy as np
 from scipy.stats import norm
 from scipy.optimize import brentq
 
-from dp_audit_survey.audits.shared import error_rates, cp_upper, valid_cuts, _split, tau_at, rates_at
+from dp_audit_survey.bounds.shared import error_rates, cp_upper, valid_cuts, _split, tau_at, rates_at
 
 
 # ---------- E1 ----------

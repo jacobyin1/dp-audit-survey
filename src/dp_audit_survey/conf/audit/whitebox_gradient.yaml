@@ -1,0 +1,9 @@
+# WHITE-BOX multi-run: gradient canary (Dirac gradient of norm C, sampled with prob q),
+# every step's noisy sum seen. Score = the exact per-step likelihood ratio summed over
+# steps (audit_gradient.py). On a dedicated coordinate this IS the mechanism the PLD
+# accountant analyses: e2_pld should approach the claimed eps (a unit test of the code).
+name: whitebox_gradient
+kind: multi
+engines: [batched]
+coord: dedicated    # dedicated (exact) | real (a weight of the model; data adds noise)
+runs: 1000          # per world

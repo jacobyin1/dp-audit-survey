@@ -1,0 +1,3 @@
+# DPModule + Lightning Trainer. Any model; Lightning's CSV log goes in the run directory.
+name: lightning
+progress_bar: false

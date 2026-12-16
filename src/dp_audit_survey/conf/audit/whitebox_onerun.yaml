@@ -1,0 +1,10 @@
+# WHITE-BOX one run: m sample canaries, each in with probability 1/2, scored on every
+# step's privatized gradient sum (audit_sample.py). Produces (S, scores): use with e3, e4.
+name: whitebox_onerun
+kind: one
+engines: [batched]  # needs every step's noisy sum
+canary: pc          # pc | mislabel
+m: 500              # canaries; E3's delta term grows with m (2 m delta), pc allows <= 784
+canary_index: 0     # first validation image, for mislabel
+canary_label: null  # null = default labels (pc: i % 10, mislabel: (y + 1) % 10)
+ref_runs: 16        # reference runs on D alone; score = LLR - mean reference LLR (0 = raw)

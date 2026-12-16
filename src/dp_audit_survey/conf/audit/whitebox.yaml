@@ -1,0 +1,11 @@
+# WHITE-BOX multi-run: sample canary; the attacker sees every intermediate model, i.e.
+# every privatized gradient sum. Score = sum over steps of the likelihood ratio of the
+# noisy sum projected on the canary's own gradient (audit_sample.py). Produces (s_in, s_out).
+# Valid: e1; e2_pld as a lower bound (exact family only for a gradient canary).
+name: whitebox
+kind: multi
+engines: [batched]
+canary: pc          # pc | mislabel | ood
+canary_index: 0     # validation image, for mislabel
+canary_label: null  # null = the canary's default label
+runs: 1000          # per world

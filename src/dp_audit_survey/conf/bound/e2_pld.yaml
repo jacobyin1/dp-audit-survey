@@ -1,0 +1,5 @@
+# Accountant's own curve family (Poisson-subsampled Gaussian, same q and T, unknown sigma).
+# Multi-run. eps is valid if the mechanism is in that family.
+e2_pld:
+  fn: e2_pld
+  alpha: 0.05

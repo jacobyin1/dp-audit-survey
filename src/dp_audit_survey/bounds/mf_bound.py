@@ -7,7 +7,7 @@ taking the max over lines).
 """
 import numpy as np
 
-from dp_audit_survey.audits.shared import cp_upper, error_rates, _split, valid_cuts, tau_at, rates_at
+from dp_audit_survey.bounds.shared import cp_upper, error_rates, _split, valid_cuts, tau_at, rates_at
 
 DELTAS = np.concatenate([np.logspace(-14, -1, 50), np.linspace(0.12, 0.999, 30)])
 
@@ -70,6 +70,28 @@ class CurveFamily:
         first = np.where(refuted.any(0), refuted.argmax(0), -1)
         return np.where(first >= 0, self.eps_at_target[np.maximum(first, 0)], 0.0)
 
+    def eps_lower_fine(self, fpr, fnr, n=32):
+        """eps_lower, with the points at the best grid level re-ranked on n finer levels.
+        On the coarse grid many points tie (near sigma ~ 0.74 one grid step is ~1 eps), and
+        argmax then picks an arbitrary one, whose refinement can be far from the best
+        (up to ~0.85 eps at eps 8). Only the tied group can win: every other point refutes
+        a higher grid level, so its refined eps is at most the next grid value down. The
+        sub-grid lies between the last unrefuted and the first refuted level of that group.
+        Like eps_lower, each value is the eps of a refuted level (safe side)."""
+        fpr, fnr = np.atleast_1d(fpr), np.atleast_1d(fnr)
+        F = np.stack([c(fpr) for c in self.curves])
+        refuted = F > fnr[None, :]
+        first = np.where(refuted.any(0), refuted.argmax(0), len(self.params))
+        k = int(first.min())
+        out = np.where(first < len(self.params), self.eps_at_target[np.minimum(first, len(self.params) - 1)], 0.0)
+        if k == 0 or k == len(self.params) or n < 1:     # nothing refuted, or below the grid
+            return out
+        top = first == k
+        sub = CurveFamily(self.make, np.geomspace(self.params[k - 1], self.params[k], n + 1)[1:],
+                          self.delta_target)
+        out[top] = sub.eps_lower(fpr[top], fnr[top])     # all refute params[k], the last sub level
+        return out
+
     def refine(self, fpr, fnr, iters=12):
         """Bisect between the last unrefuted and first refuted grid levels.
         Returns the eps of a refuted level, so the answer stays on the safe side."""
@@ -90,14 +112,17 @@ class CurveFamily:
         return float(e_hi)
 
 
-def e2_curve_eps(family, s_in, s_out, alpha=0.05, rng=None, max_cuts=500, refine=True):
+def e2_curve_eps(family, s_in, s_out, alpha=0.05, rng=None, max_cuts=500, refine=True, fine=32):
+    """Choose the cut on half A by its eps (re-ranked on `fine` finer levels around the best
+    grid level, so ties on the coarse grid do not pick an arbitrary cut; fine=0: grid only),
+    then evaluate that cut on half B (bisection-refined if refine)."""
     rng = rng or np.random.default_rng()
     (ai, ao), (bi, bo) = _split(s_in, s_out, rng)
     # choose the cut on half A (try at most max_cuts evenly spaced cuts, for speed)
     fp, fn, n = error_rates(ai, ao)
     cand = np.flatnonzero(valid_cuts(ai, ao))
     cand = cand[np.unique(np.linspace(0, len(cand) - 1, max_cuts).astype(int))]
-    e = family.eps_lower(cp_upper(fp[cand], n, alpha / 2), cp_upper(fn[cand], n, alpha / 2))
+    e = family.eps_lower_fine(cp_upper(fp[cand], n, alpha / 2), cp_upper(fn[cand], n, alpha / 2), fine)
     tau = tau_at(ai, ao, int(cand[np.argmax(e)]))
     # evaluate on half B
     fpr, fnr = rates_at(bi, bo, tau, alpha)
@@ -117,7 +142,7 @@ def dpsgd_family(q, T, delta_target, sigmas=np.geomspace(0.3, 20, 80)):
 
 def gdp_family(delta_target, inv_mus=np.geomspace(0.05, 20, 80)):
     """Plain Gaussian family; param = 1/mu so that larger = more private."""
-    from dp_audit_survey.audits.multi_bound import gdp_eps
+    from dp_audit_survey.bounds.multi_bound import gdp_eps
 
     def make(p, dt):
         e = lambda d: gdp_eps(1 / p, d)

@@ -1,5 +1,1 @@
-from dp_audit_survey.main import main as run_main
-
-
-def main() -> None:
-    run_main()
+"""DP auditing survey: DP-SGD training, audits (scores) and bounds (eps lower bounds)."""

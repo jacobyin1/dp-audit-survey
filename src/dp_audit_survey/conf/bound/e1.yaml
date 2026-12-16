@@ -1,0 +1,4 @@
+# FPR/FNR + Clopper-Pearson -> (eps, delta). Multi-run. Valid for any mechanism.
+e1:
+  fn: e1
+  alpha: 0.05

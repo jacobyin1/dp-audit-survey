@@ -1,0 +1,6 @@
+# Tight one-run audit (order statistics), eps_delta null family: valid for any mechanism.
+e4:
+  fn: e4
+  family: eps_delta
+  r: 0.25           # guesses released, fixed in advance: float = fraction of canaries, int = count
+  confidence: 0.95

@@ -16,7 +16,25 @@ and for guesses ranked by the true likelihood ratio. Real one-run DP-SGD canarie
 share one model, and real scores only approximate the likelihood ratio, so
 measure validity with repeated seeds rather than assuming it.
 """
+from pathlib import Path
+import sys
+
 import numpy as np
+
+_EXTERNAL = Path(__file__).resolve().parents[3] / "external" / "tight-privacy-audit-in-one-run"
+
+
+def _import_onerun():
+    """The authors' library: already importable, else from the clone in external/."""
+    try:
+        import onerun
+    except ImportError:
+        if not _EXTERNAL.is_dir():
+            raise ImportError(f"onerun not found. Clone the repo into {_EXTERNAL} "
+                              "or put it on PYTHONPATH.") from None
+        sys.path.insert(0, str(_EXTERNAL))
+        import onerun
+    return onerun
 
 
 def counts_from_scores(S, scores, r, center=None):
@@ -26,6 +44,8 @@ def counts_from_scores(S, scores, r, center=None):
     canaries in, that is the midpoint between the two worlds' means, and unlike
     the median it does not land on a score value when scores are discrete."""
     S, scores = np.asarray(S), np.asarray(scores, dtype=float)
+    if not 1 <= r <= len(S):              # r = 0 would release ALL guesses via [-0:]
+        raise ValueError(f"r must be between 1 and the number of canaries ({len(S)}), got {r}")
     center = scores.mean() if center is None else center
     guess = np.where(scores > center, 1, -1)
     top = np.argsort(np.abs(scores - center))[-r:]
@@ -33,8 +53,7 @@ def counts_from_scores(S, scores, r, center=None):
 
 
 def e4_eps(S, scores, r, family="eps_delta", delta=1e-5, confidence=0.95, center=None):
-    import onerun as oa                                   # see module docstring
-
+    oa = _import_onerun()
     families = {
         "eps_delta": lambda t: oa.eps_delta(t, delta=delta),
         "gaussian": lambda t: oa.gaussian(t),

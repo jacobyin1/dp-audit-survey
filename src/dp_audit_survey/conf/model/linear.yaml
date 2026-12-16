@@ -1,0 +1,2 @@
+# Linear softmax regression on raw pixels (training/dp_sgd.py, MODELS["linear"]).
+name: linear

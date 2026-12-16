@@ -1,0 +1,5 @@
+# mu-GDP fit. Multi-run. eps is valid only if the mechanism is Gaussian
+# (no subsampling); false alarms on randomized response.
+e2_gdp:
+  fn: e2_gdp
+  alpha: 0.05

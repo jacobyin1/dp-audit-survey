@@ -1,0 +1,8 @@
+# Black-box multi-run: sample canary, final model only. Produces (s_in, s_out).
+name: blackbox
+kind: multi
+engines: [batched]  # thousands of runs: only the batched engine is fast enough
+canary: pc          # pc | mislabel | ood   (pc separates ~3x better, see audit_sample.py)
+canary_index: 0     # validation image, for mislabel
+canary_label: null  # null = the canary's default label
+runs: 1000          # per world

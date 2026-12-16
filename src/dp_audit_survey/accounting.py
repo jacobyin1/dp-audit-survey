@@ -32,3 +32,11 @@ def calibrate_sigma(target_eps, q, T, delta, lo=0.3, hi=50.0, tol=1e-3):
         else:
             lo = mid
     return hi
+
+
+def dpsgd_schedule(eps, delta, batch_size, n, epochs):
+    """q, T and sigma for DP-SGD with an EXPECTED batch size on n examples:
+    q = batch_size / n, T = epochs * round(1 / q) steps, sigma calibrated to (eps, delta)."""
+    q = batch_size / n
+    T = epochs * round(1 / q)
+    return q, T, calibrate_sigma(eps, q, T, delta)

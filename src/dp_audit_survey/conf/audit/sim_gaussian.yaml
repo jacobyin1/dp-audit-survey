@@ -1,0 +1,6 @@
+# Gaussian mechanism with a known true eps (= mu-GDP). No training. Sanity check for bounds.
+name: sim_gaussian
+kind: multi         # multi: (s_in, s_out) runs | one: (S, scores) canaries in one run
+engines: []         # no training
+mu: 1.0
+n: 20000            # runs per world (multi) or canaries (one)

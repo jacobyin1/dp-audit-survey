@@ -1,0 +1,8 @@
+# WHITE-BOX one run: m gradient canaries, each in with prob 1/2, every step's noisy sum
+# seen. Produces (S, scores). Valid: e3; e4 (eps_delta) exact for dedicated coordinates.
+name: whitebox_gradient_onerun
+kind: one
+engines: [batched]
+coord: dedicated    # dedicated | real (W[class, pixel], least-used pixels first; <= 7840)
+m: 1000             # canaries; E3's delta term grows with m (2 m delta)
+ref_runs: null      # null = 0 for dedicated, 16 for real

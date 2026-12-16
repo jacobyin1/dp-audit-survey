@@ -1,0 +1,4 @@
+# task=train -> lightning; task=audit -> the audit's first supported engine.
+name: auto
+chunk: 128          # used if auto resolves to batched
+progress_bar: false # used if auto resolves to lightning

@@ -1,0 +1,33 @@
+# One command, two tasks:
+#   uv run dp task=train                                   # train one model, report val accuracy
+#   uv run dp task=train engine=plain train.eps=2
+#   uv run dp                                              # audit (default: blackbox, e1 + e2_pld)
+#   uv run dp audit=blackbox_onerun audit.m=700 bound=[e3,e4]
+#   uv run dp audit=blackbox_onerun engine=lightning audit.ref_runs=2
+#   uv run dp -m seed=0,1,2,3,4 train.eps=2,8             # sweep: one job per combination
+#   uv run dp scores_from=outputs/audit/blackbox/<run> bound=[e2_gdp]   # rescore, no training
+#   uv run dp summary [--group] [--csv f.csv]              # every result in one table
+defaults:
+  - train: linear_fmnist
+  - model: linear
+  - engine: auto
+  - audit: blackbox
+  - bound: [e1, e2_pld]
+  - _self_
+
+task: audit         # train | audit
+delta: 1.0e-5
+seed: 0             # sampling and noise (and the canary bits S in one-run audits)
+init_seed: 0        # initial weights: the same for every run and engine (a public choice)
+# Directory of an earlier audit run: reuse its scores.npz and claim, skip training,
+# and compute the bounds selected now.
+scores_from: null
+
+hydra:
+  run:              # %f: parallel launches in the same second must not share a directory
+    dir: outputs/${run_name:${task},${audit.name},${engine.name},${scores_from}}/${now:%Y-%m-%d_%H-%M-%S-%f}
+  sweep:
+    dir: multirun/${run_name:${task},${audit.name},${engine.name},${scores_from}}/${now:%Y-%m-%d_%H-%M-%S-%f}
+    subdir: ${hydra.job.num}
+  job:
+    chdir: false

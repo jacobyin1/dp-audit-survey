@@ -1,0 +1,8 @@
+# DP-SGD on FashionMNIST, exactly T = epochs * round(1/q) steps, q = batch_size / |D|.
+# Tuned for the linear model: 216-config sweep per eps, then 5 seeds (see CLAUDE.md).
+eps: 8.0
+batch_size: 1024    # expected batch size
+epochs: 20
+C: 1.0
+lr: 3.0
+sampler: poisson    # poisson | shuffle (shuffle + the Poisson eps = the deliberate BUG variant)

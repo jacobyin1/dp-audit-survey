@@ -1,0 +1,7 @@
+# Randomized response with a known true eps. Not Gaussian: E2-GDP and E4-gaussian
+# raise false alarms here (documented limitation).
+name: sim_rr
+kind: multi         # multi | one
+engines: []         # no training
+eps: 1.0
+n: 20000
